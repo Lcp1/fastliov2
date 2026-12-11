@@ -419,12 +419,12 @@ void VoxelOctoTree::UpdateOctoTree(const pointWithVar &pv)
         {
           new_points_++;
           temp_points_.push_back(pv);
-          if (new_points_ > update_size_threshold_)
+          if (new_points_ > update_size_threshold_)//5个点
           {
             init_plane(temp_points_, plane_ptr_);
             new_points_ = 0;
           }
-          if (temp_points_.size() > max_points_num_)
+          if (temp_points_.size() > max_points_num_)//50个点
           {
             update_enable_ = false;
             std::vector<pointWithVar>().swap(temp_points_);
@@ -1009,6 +1009,7 @@ void VoxelMapManager::BuildResidualListOMP(std::vector<pointWithVar> &pv_list, s
 }
 
 // ---------------------------------------------------------------------------------------------
+// 这个可能是定位用到的最核心函数 点查询平面协方差
 // 功能：在一棵八叉树中递归查找与点最匹配的平面，并生成点到平面残差。
 // 输入：pv            —— 当前点（世界坐标、协方差）
 //       current_octo  —— 当前八叉树节点
@@ -1037,7 +1038,7 @@ void VoxelMapManager::build_single_residual(pointWithVar &pv, const VoxelOctoTre
     // 当前节点是平面，计算点面几何关系
     VoxelPlane &plane = *current_octo->plane_ptr_;
     Eigen::Vector3d p_world_to_center = p_w - plane.center_;
-    // 点到平面的有符号距离 n^T p + d
+    // 点到平面的有符号距离 n^T*p + d ，等价  n^T*p + n^T*c = n^T*(p - c) = n^T* p_world_to_center,由于减法有损失
     float dis_to_plane = fabs(plane.normal_(0) * p_w(0) + plane.normal_(1) * p_w(1) + plane.normal_(2) * p_w(2) + plane.d_);
     // 点到平面中心的平方距离
     float dis_to_center = (plane.center_(0) - p_w(0)) * (plane.center_(0) - p_w(0)) + (plane.center_(1) - p_w(1)) * (plane.center_(1) - p_w(1)) +
@@ -1116,6 +1117,7 @@ void VoxelMapManager::build_single_residual(pointWithVar &pv, const VoxelOctoTre
 }
 
 // ---------------------------------------------------------------------------------------------
+// 这个可以检验我们的体素地图构建是否正确
 // 功能：把地图中最近更新的平面发布为 RViz MarkerArray，用于可视化。
 // 输入：无（使用 voxel_map_ 与配置）
 // 输出：发布到 voxel_map_pub_；平面的颜色由协方差大小决定，alpha 表示是否为平面

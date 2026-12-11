@@ -104,10 +104,10 @@ typedef struct pointWithVar
   Eigen::Vector3d point_b;     // point in the lidar body frame
   Eigen::Vector3d point_i;     // point in the imu body frame
   Eigen::Vector3d point_w;     // point in the world frame
-  Eigen::Matrix3d var_nostate; // the var removed the state covarience
-  Eigen::Matrix3d body_var;
-  Eigen::Matrix3d var;
-  Eigen::Matrix3d point_crossmat;
+  Eigen::Matrix3d var_nostate; // the var removed the state covarience 设计意图存在，但未实现
+  Eigen::Matrix3d body_var;    // 体系下的激光测量协方差
+  Eigen::Matrix3d var;         // 世界系下的"总"位置协方差 测量噪声 + 旋转不确定性 + 平移不确定性
+  Eigen::Matrix3d point_crossmat;  //同样是死字段 缓存体系（IMU 系）点的反对称矩阵 [p]_x
   Eigen::Vector3d normal;
   pointWithVar()
   {
